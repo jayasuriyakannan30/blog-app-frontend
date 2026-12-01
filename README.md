@@ -1,73 +1,36 @@
-# Inkwell — Blog Application (Frontend)
+# Inkwell
 
-A responsive blog application built with **HTML, CSS and vanilla JavaScript**.
-Codomax Digital Solutions Internship — **Module 01: Frontend Development** (Day 1 – Day 4).
+Inkwell is a responsive community blog built for the Codomax Full Stack Web Development internship. Readers can browse published stories, filter by category, and search by title, author, or content. Writers can save drafts, publish, edit, and delete posts from a private dashboard.
 
-## Features
+## Run locally
 
-- **Home** — latest published posts in a responsive card grid, with live search and a category filter
-- **Register** — full form validation, password strength meter, show/hide password
-- **Login** — validation, error messages, redirect back to the page you were trying to open
-- **Dashboard** — your stats (total, published, drafts, words written), filter by status, view / edit / delete posts
-- **Create Blog** — title, content, category and cover image URL, live word count and reading time, publish or save as draft, edit existing posts, warning before leaving with unsaved changes
-- **Post page** — read a single post (owners also get edit / delete)
-- Protected pages (Dashboard, Create Blog) redirect to Login when you're signed out
-- Mobile-first responsive layout with a hamburger menu
-- Light / dark theme (follows system setting, with a manual toggle)
-- Accessible: semantic HTML, labelled inputs, `aria-invalid` on errors, keyboard friendly
+1. Install Node.js 22 or later and start a local MongoDB server, or use an existing MongoDB Atlas cluster.
+2. Copy `.env.example` to `.env`. Set `MONGODB_URI` and optionally `MONGODB_DB` and `PORT`.
+3. Run `npm ci` and `npm start`.
+4. Open `http://localhost:3000`. Register an account and publish a post to populate the feed.
 
-## Tech stack
+The frontend uses the original HTML, CSS, and JavaScript. Express serves both the pages and API from one origin. MongoDB stores accounts, posts, and expiring sessions. Passwords use salted scrypt, and the browser holds an opaque session token in an HttpOnly cookie. Write operations check ownership in the database query. Data from the Module 01 browser demo stays in its original browser storage. Create a server account and copy any posts you want to keep.
 
-| Layer | Used |
-|-------|------|
-| Markup | HTML5 (semantic elements) |
-| Styling | CSS3 — custom properties, Flexbox, Grid, media queries |
-| Logic | JavaScript (ES modules) |
-| Data | `localStorage` (Module 1 — no backend yet) |
+## REST API
 
-## Project structure
+| Method and path | Purpose |
+| --- | --- |
+| GET /api/health | Verify the server can reach MongoDB |
+| POST /api/register, POST /api/login | Create an account or sign in |
+| GET /api/me, POST /api/logout | Read the signed-in profile or end the session |
+| GET /api/posts, GET /api/posts/:id | Browse published posts or read an individual post |
+| GET /api/my/posts | List the signed-in author's drafts and published posts |
+| POST /api/posts | Create a draft or publish a story |
+| PATCH /api/posts/:id, DELETE /api/posts/:id | Update or delete your own post |
 
-```
-blog-app-frontend/
-├── index.html        # Home
-├── login.html        # Login
-├── register.html     # Register
-├── dashboard.html    # User dashboard
-├── create.html       # Create / edit blog
-├── post.html         # Single post view
-├── css/
-│   └── style.css     # All styles (responsive + themes)
-└── js/
-    ├── store.js      # Data layer (users, sessions, posts)
-    ├── ui.js         # Navbar, theme, toasts, shared helpers
-    ├── home.js
-    ├── login.js
-    ├── register.js
-    ├── dashboard.js
-    ├── create.js
-    └── post.js
-```
+## Deploy on Render
 
-## Running locally
+Push the project to a reviewable GitHub branch or repository. In Render, create a Blueprint from it using `render.yaml` and enter the Atlas connection string as `MONGODB_URI`. Configure Atlas to allow the Render service to connect. Keep the connection string in Render's environment settings. After deployment, open the service URL and confirm that `/api/health` returns `{"status":"ok"}`. Register, publish, and check the public post in a signed-out window.
 
-The pages use ES modules, so they must be served over HTTP (opening the files directly with `file://` won't work).
+## Internship milestones
 
-Use any static server, for example:
-
-- **VS Code**: install the *Live Server* extension → right-click `index.html` → **Open with Live Server**
-- **Python**: `python -m http.server 5500` then open http://localhost:5500
-- **Node**: `npx serve .`
-
-## Notes on data & security
-
-This is the frontend-only stage, so accounts and posts are stored in the browser's `localStorage`.
-Passwords are hashed with SHA-256 before storing, but this is **for demonstration only** — real authentication
-(bcrypt hashing, JWT sessions) will be implemented on the server in Module 2.
-
-All user content is HTML-escaped before rendering to prevent XSS.
-
-## Next: Module 2
-
-`js/store.js` is the only file that touches storage, and every function in it is `async`.
-In Module 2 these functions will be replaced with `fetch()` calls to a Node.js + Express REST API
-(User Registration, User Login, Create Blog) without changing any page code.
+- **02 — Backend Development** — Express REST API for registration, login, and blog creation, connected to the original pages.
+- **03 — Database Integration** — MongoDB persistence and individual post pages.
+- **04 — CRUD Operations** — Create, read, edit, and delete posts, with search and category filters.
+- **05 — Authentication & Dashboard** — Expiring sessions, guarded pages, owner-only dashboard and edits, profile, and logout.
+- **06 — Final Project & Deployment** — Responsive frontend, deployment configuration, and setup documentation.
